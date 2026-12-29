@@ -68,6 +68,10 @@ def cvnn_score(X: np.ndarray, labels: np.ndarray | int | tuple, n_neighbors: int
         X, labels = _check_length_data_and_labels(X, labels)
         labels, X_noise_handled, _ = handle_noise(labels, noise_strategy, X)
         assert X_noise_handled is not None, "X_noise_handled is None, but should not be None"
+        if X_noise_handled.shape[0] != X.shape[0]:
+            # Noise points have been removed, so the neighbors must be searched among the remaining points
+            nbrs = NearestNeighbors(n_neighbors=nrbs_indices.shape[1], metric=metric).fit(X_noise_handled)
+            _, nrbs_indices = nbrs.kneighbors()
         X = X_noise_handled
         assert isinstance(labels, np.ndarray), "labels must be of type np.ndarray. Your input has type {0}".format(type(labels))
         unique_clusters = np.unique(labels)
