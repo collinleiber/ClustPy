@@ -37,3 +37,13 @@ def test_cvnn_score():
     expected_compactness_6 = np.array([expected_compactness_1, expected_compactness_4, expected_compactness_5])
     assert np.array_equal(cvnn_6, expected_seperation_6 / expected_seperation_5 + expected_compactness_6 / expected_compactness_5)
     assert cvnn_6[-1] == 2.
+
+
+def test_cvnn_score_filter_noise():
+    X = np.array([[0, 0], [0, 1], [1, 0], [1, 1], [5, 5], [4, 5], [5, 4], [4, 4], [0.5, 0.5]])
+    L = np.array([0, 0, 0, 0, 1, 1, 1, 1, -1])
+    # The noise point is removed, so it must not be used as a neighbor
+    cvnn = cvnn_score(X, L, n_neighbors=3, noise_strategy="filter")
+    expected_seperation = 0
+    expected_compactness = (1 + 1 + np.sqrt(2) + np.sqrt(2) + 1 + 1) / 6 * 2
+    assert cvnn == expected_seperation + expected_compactness
